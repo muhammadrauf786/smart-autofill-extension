@@ -1,6 +1,6 @@
 # smart-autofill-extension: Google Forms Survey Filler, Honest Limits
 
-A Chrome extension that fills three specific Google Forms from bundled JSON survey records, in manual mode or an Auto-Pilot queue, with a Google Sheets name check intended to prevent duplicate submissions.
+A Chrome extension that fills three specific Google Forms from local JSON records you supply, in manual mode or an Auto-Pilot queue, with a Google Sheets name check intended to prevent duplicate submissions.
 
 Write-up with honest limits: https://muhammadrauf.com/smart-autofill-extension-google-forms/
 
@@ -8,7 +8,7 @@ Write-up with honest limits: https://muhammadrauf.com/smart-autofill-extension-g
 
 No survey records are bundled with this repository. Record data files are gitignored. Load only records you own and are authorised to use, and never commit real survey data.
 
-The manifest also declares all JSON files, including a service account key file by name, as web accessible from all sites. The key file is not committed, but adding one as the code expects would expose a Google service account private key inside the extension package. Sheet identifiers and the service account address are hardcoded in the background worker and should be treated as exposed: rotate or restrict them.
+Only the local `data.json` record files are web accessible, and only to Google Forms pages. The service account key file is never committed and is not web accessible. Sheet identifiers in the background worker are placeholders, set your own locally and share your sheets only with your own service account.
 
 ## Honest scope
 
@@ -20,7 +20,7 @@ The manifest also declares all JSON files, including a service account key file 
 - Matching deletes non-ASCII characters, so Urdu-only titles normalize to empty and bilingual questions match on English only. Substring option matching can select the wrong option. Dropdown, date, email, number, grid and file questions are not handled and are left blank while submission proceeds. Empty and zero values are skipped.
 - Manual mode marks a record submitted if no required-question error is visible one second after clicking submit. Auto-Pilot submits without per-record review and marks success from submit-another-response text. Neither confirms the response reached the sheet.
 - Tracking lives in browser local storage. Clearing the profile makes every record pending again, and stale identifiers inflate the progress percentage.
-- The scripting permission is requested but never used. There is no test suite and no package file.
+- There is no test suite and no package file.
 
 ## Installation
 
@@ -29,7 +29,7 @@ git clone https://github.com/muhammadrauf786/smart-autofill-extension.git
 cd smart-autofill-extension
 ```
 
-Load the folder as an unpacked extension in Chrome only for authorised administrative use on forms and records you own, after removing the bundled data and fixing the issues above. Do not run it against forms or records you do not own.
+Setup before loading: copy each `data.example.json` to `data.json` in the same folder and put your own records there, replace `YOUR_SHEET_ID` in `background.js` with your own sheet IDs, and add your own `service_account.json` locally. Data files, sheet IDs and the key file must never be committed. Then load the folder as an unpacked extension in Chrome, only for authorised administrative use on forms and records you own. Do not run it against forms or records you do not own.
 
 ## Testing
 
