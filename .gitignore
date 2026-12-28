@@ -1,0 +1,10 @@
+node_modules/
+vendor/
+__pycache__/
+.env
+*.log
+*.zip
+service_account.json
+**/data.json
+**/pre_submitted.json
+*.txt

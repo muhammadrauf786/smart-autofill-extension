@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>JSON Auto-Filler</title>
+  <style>
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      padding: 15px;
+      width: 360px;
+      color: #333;
+      margin: 0;
+    }
+    h3 {
+      margin-top: 0;
+      margin-bottom: 8px;
+      color: #1a73e8;
+      font-size: 16px;
+    }
+    .stats {
+      font-size: 12px;
+      color: #555;
+      margin-bottom: 12px;
+      background: #f5f5f5;
+      padding: 8px 10px;
+      border-radius: 6px;
+    }
+    .form-group {
+      margin-bottom: 12px;
+    }
+    label {
+      display: block;
+      margin-bottom: 5px;
+      font-weight: bold;
+      font-size: 12px;
+      color: #444;
+    }
+    select {
+      width: 100%;
+      padding: 6px;
+      border: 1px solid #ccc;
+      border-radius: 4px;
+      box-sizing: border-box;
+      font-size: 13px;
+    }
+
+    /* Mode buttons row */
+    .mode-row {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 8px;
+    }
+    .mode-row button {
+      flex: 1;
+      padding: 10px 6px;
+      font-size: 13px;
+      font-weight: bold;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    #fillBtn {
+      background: #1a73e8;
+      color: white;
+    }
+    #fillBtn:hover:not(:disabled) { background: #1557b0; }
+    #fillBtn:disabled { background: #ccc; cursor: not-allowed; }
+
+    #autoPilotBtn {
+      background: #0d9e5e;
+      color: white;
+    }
+    #autoPilotBtn:hover:not(:disabled) { background: #0a7a49; }
+    #autoPilotBtn:disabled { background: #ccc; cursor: not-allowed; }
+
+    #stopBtn {
+      background: #f44336;
+      color: white;
+      width: 100%;
+      padding: 8px;
+      font-size: 13px;
+      font-weight: bold;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      margin-bottom: 8px;
+      display: none;
+    }
+    #stopBtn:hover { background: #d32f2f; }
+
+    .reset-btn {
+      background-color: #757575;
+      color: white;
+      border: none;
+      padding: 6px;
+      width: 100%;
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 12px;
+      margin-bottom: 5px;
+    }
+    .reset-btn:hover { background-color: #616161; }
+
+    #status {
+      margin-top: 8px;
+      font-size: 12px;
+      font-weight: bold;
+      min-height: 18px;
+    }
+    .status-success { color: #0d9e5e; }
+    .status-error { color: #f44336; }
+    .status-info { color: #1a73e8; }
+
+    /* Autopilot progress bar */
+    #progressBar {
+      display: none;
+      margin-top: 8px;
+      height: 6px;
+      background: #e0e0e0;
+      border-radius: 3px;
+      overflow: hidden;
+    }
+    #progressFill {
+      height: 100%;
+      background: #0d9e5e;
+      border-radius: 3px;
+      transition: width 0.5s;
+      width: 0%;
+    }
+
+    /* Open Form Buttons Section */
+    .open-forms-section {
+      border-top: 1px solid #e0e0e0;
+      margin-top: 12px;
+      padding-top: 10px;
+    }
+    .open-forms-label {
+      font-size: 11px;
+      font-weight: bold;
+      color: #888;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-bottom: 6px;
+    }
+    .open-form-btn {
+      background-color: #fff;
+      color: #1a73e8;
+      border: 1.5px solid #c5d8fc;
+      padding: 7px 10px;
+      font-size: 12px;
+      font-weight: 600;
+      border-radius: 5px;
+      cursor: pointer;
+      width: 100%;
+      text-align: left;
+      margin-bottom: 5px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      transition: background 0.15s;
+    }
+    .open-form-btn:hover { background-color: #e8f0fe; border-color: #1a73e8; }
+    .open-form-btn .badge {
+      font-size: 10px;
+      background: #1a73e8;
+      color: white;
+      border-radius: 3px;
+      padding: 1px 5px;
+      margin-left: auto;
+    }
+  </style>
+</head>
+<body>
+  <h3>🤖 Auto-Fill Google Form</h3>
+  
+  <div class="stats" id="stats">Loading data...</div>
+
+  <div class="form-group" id="recordGroup">
+    <label for="recordSelect">Select Pending Record:</label>
+    <select id="recordSelect" disabled>
+      <option value="">Loading...</option>
+    </select>
+  </div>
+
+  <!-- Two Mode Buttons -->
+  <div class="mode-row">
+    <button id="fillBtn" disabled>▶ Manual Fill</button>
+    <button id="autoPilotBtn" disabled>🤖 Start Auto-Pilot</button>
+  </div>
+
+  <!-- Stop Button (shown only in auto-pilot) -->
+  <button id="stopBtn">⏹ Stop Auto-Pilot</button>
+
+  <button class="reset-btn" id="resetBtn">Reset Tracking (Start Over)</button>
+
+  <div id="progressBar"><div id="progressFill"></div></div>
+  <div id="status"></div>
+
+  <!-- Open Forms Section -->
+  <div class="open-forms-section">
+    <div class="open-forms-label">🔗 Open a Form:</div>
+    <button class="open-form-btn" id="openECCE">
+      📋 ECCE Teacher Form <span class="badge" id="ecce-badge">418</span>
+    </button>
+    <button class="open-form-btn" id="openHead">
+      📋 Head Teacher Form <span class="badge" id="head-badge">397</span>
+    </button>
+    <button class="open-form-btn" id="openCaregiver">
+      📋 Caregiver Form <span class="badge" id="care-badge">275</span>
+    </button>
+  </div>
+
+  <script src="popup.js"></script>
+</body>
+</html>

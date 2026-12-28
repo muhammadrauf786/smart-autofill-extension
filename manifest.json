@@ -1,0 +1,36 @@
+{
+  "manifest_version": 3,
+  "name": "JSON Auto-Filler for Google Forms",
+  "version": "2.0",
+  "description": "Auto-fills Google Forms using local JSON data with Google Sheets duplicate checking.",
+  "permissions": [
+    "activeTab",
+    "scripting",
+    "storage",
+    "tabs"
+  ],
+  "host_permissions": [
+    "*://docs.google.com/forms/*",
+    "*://sheets.googleapis.com/*",
+    "*://oauth2.googleapis.com/*"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "Auto-Fill Form"
+  },
+  "content_scripts": [
+    {
+      "matches": ["*://docs.google.com/forms/*"],
+      "js": ["content.js"]
+    }
+  ],
+  "web_accessible_resources": [
+    {
+      "resources": ["*/*.json", "*.json", "service_account.json"],
+      "matches": ["<all_urls>"]
+    }
+  ]
+}
